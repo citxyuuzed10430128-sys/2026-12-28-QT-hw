@@ -413,7 +413,7 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
             auto *mouseEvent = static_cast<QMouseEvent *>(event);
             updatePixelInfo(mouseEvent->position().toPoint());
         } else if (event->type() == QEvent::Leave) {
-            mousePosLabel->setText("指標位置：(-, -) | 灰階：-");
+            mousePosLabel->setText("影像外 | RGB：-");
         }
     }
     return QMainWindow::eventFilter(watched, event);
@@ -454,15 +454,20 @@ void MainWindow::updatePixelInfo(const QPoint &labelPos)
     const int imgY = labelPos.y() - offsetY;
 
     if (imgX < 0 || imgY < 0 || imgX >= pixSize.width() || imgY >= pixSize.height()) {
-        mousePosLabel->setText("指標位置：(超出影像) | 灰階：-");
+        mousePosLabel->setText("影像外 | RGB：-");
         return;
     }
 
     const int srcX = qBound(0, imgX * originalImage.width() / pixSize.width(), originalImage.width() - 1);
     const int srcY = qBound(0, imgY * originalImage.height() / pixSize.height(), originalImage.height() - 1);
-    const int gray = qGray(originalImage.pixel(srcX, srcY));
+    const QColor c = originalImage.pixelColor(srcX, srcY);
+    const int gray = qGray(c.rgb());
 
-    mousePosLabel->setText(QString("指標位置：(%1, %2) = %3").arg(srcX).arg(srcY).arg(gray));
+    mousePosLabel->setText(
+        QString("(%1, %2) RGB(%3,%4,%5) | 灰階：%6")
+            .arg(srcX).arg(srcY).arg(c.red()).arg(c.green()).arg(c.blue()).arg(gray));
+
+
 }
 
 void MainWindow::refreshHistogramDialogIfOpen()
